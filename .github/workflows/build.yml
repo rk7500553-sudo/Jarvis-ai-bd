@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'JarvisAI_checkpoint3.zip'
+      - 'JarvisAI_checkpoint*.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -16,12 +16,13 @@ jobs:
 
       - name: Extract project ZIP
         run: |
-          if [ ! -f JarvisAI_checkpoint3.zip ]; then
-            echo "::error::JarvisAI_checkpoint3.zip not found in repository root"
-            ls -la
+          ZIP=$(ls JarvisAI_checkpoint*.zip 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "::error::No JarvisAI_checkpoint*.zip in repository root"
             exit 1
           fi
-          unzip -q JarvisAI_checkpoint3.zip -d work
+          echo "Building $ZIP"
+          unzip -q "$ZIP" -d work
           test -f work/JarvisAI/settings.gradle.kts
 
       - name: Set up Java 17
@@ -58,3 +59,4 @@ jobs:
           name: jarvis-debug-apk
           path: work/JarvisAI/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          
